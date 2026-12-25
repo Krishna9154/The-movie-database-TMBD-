@@ -1,16 +1,52 @@
-# React + Vite
+# Movie discovery with TMDB
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+I built this React app to browse popular movies, search by title and open a movie's details. It uses Vite, React Router, Redux Toolkit, Axios and Tailwind CSS.
 
-Currently, two official plugins are available:
+![Local preview of the movie search component before a query](movie-search.png)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Try a search
 
-## React Compiler
+Open `/search` and type a title. The [search page](src/pages/Search.jsx) waits one second after the last change before requesting results. Each new keystroke cancels the pending timer. Pressing **Search** submits immediately.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Each [result](src/components/SearchItem.jsx) links to `/detail/:id` using the movie ID from TMDB. The [router](src/App.jsx) loads the search and detail pages on demand.
 
-## Expanding the ESLint configuration
+## Run locally
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Use Node.js 22.12+ and a [TMDB API key](https://www.themoviedb.org/settings/api).
+
+```sh
+git clone https://github.com/Krishna9154/The-movie-database-TMBD-.git
+cd The-movie-database-TMBD-
+npm install
+```
+
+Create `.env.local` beside `package.json` with your TMDB v3 key.
+
+```dotenv
+VITE_TMDB_KEY=your_tmdb_api_key
+```
+
+Run `npm run dev` and open the URL printed by Vite. Restart the server after changing the key. Vite includes client variables in the browser bundle, so keep private credentials out of them.
+
+## TMDB requests
+
+The [API module](src/api/tmdbAPI.js) sends GET requests to `https://api.themoviedb.org/3` with the `api_key` parameter.
+
+| Endpoint | Used for |
+| --- | --- |
+| `/movie/popular`, `/movie/top_rated`, `/movie/upcoming` | Browse movie lists |
+| `/trending/movie/day` | See today's trending movies |
+| `/search/movie?query=Arrival` | Find titles and read the results array |
+| `/movie/{id}` | Fetch details for one movie |
+
+To check the debounce, open the browser's Network panel, filter for `search/movie`, then type **Arrival** quickly without submitting. Expect one request after you pause. If TMDB returns 401, check the key and restart Vite.
+
+## Other commands
+
+- `npm run lint` checks the source with ESLint.
+- `npm run build` creates a production build in `dist/`.
+- `npm run preview` serves that build locally.
+
+The genre labels on the search screen are currently visual only.
+
+This product uses the TMDB API but is not endorsed or certified by TMDB.
